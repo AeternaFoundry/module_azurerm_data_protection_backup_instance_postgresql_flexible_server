@@ -7,6 +7,12 @@ Required:
     - name
     - server_id
     - vault_id
+Optional:
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -15,6 +21,21 @@ EOT
     name             = string
     server_id        = string
     vault_id         = string
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.data_protection_backup_instance_postgresql_flexible_servers : (
+        length(v.name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

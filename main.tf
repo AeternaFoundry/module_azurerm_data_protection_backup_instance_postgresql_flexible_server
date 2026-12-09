@@ -6,5 +6,15 @@ resource "azurerm_data_protection_backup_instance_postgresql_flexible_server" "d
   name             = each.value.name
   server_id        = each.value.server_id
   vault_id         = each.value.vault_id
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
